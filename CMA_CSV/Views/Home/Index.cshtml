@@ -1,0 +1,248 @@
+﻿@Html.AntiForgeryToken()
+
+@model CMA_CSV.ViewModels.FileUploadViewModel
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+
+<!-- Підключення кастомного CSS -->
+<link rel="stylesheet" href="~/css/custom.css" />
+
+<div class="container py-5" style="min-height: 100vh;">
+
+    <!-- Заголовок -->
+    <div class="text-center mb-5">
+        <h1 class="display-3 fw-bold">Welcome</h1>
+        <p class="lead text-muted">Upload your CSV files easily and view records below</p>
+    </div>
+
+    <!-- Форма завантаження -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-md-6">
+            <form method="post" asp-action="UploadFile" enctype="multipart/form-data" class="p-4 shadow rounded bg-white">
+
+                <div class="mb-3">
+                    <label for="fileInput" class="form-label fw-semibold">Select CSV file</label>
+                    <input type="file" id="fileInput" name="file" class="form-control" accept=".csv" />
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-custom btn-lg">Upload File</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Таблиця файлів -->
+    @if (Model.SystemFiles.Count == 0)
+    {
+        <div class="alert alert-info text-center">
+            There are no records in the system.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive shadow rounded bg-white p-3">
+            <table class="table table-striped table-bordered table-hover mb-0">
+                <thead class="table-primary text-center">
+                    <tr>
+                        <th>@Html.DisplayNameFor(model => model.Id)</th>
+                        <th>@Html.DisplayNameFor(model => model.Name)</th>
+                        <th>@Html.DisplayNameFor(model => model.DateOfBirth)</th>
+                        <th>@Html.DisplayNameFor(model => model.IsMarried)</th>
+                        <th>@Html.DisplayNameFor(model => model.Phone)</th>
+                        <th>@Html.DisplayNameFor(model => model.Salary)</th>
+                        <th>Options</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    @foreach (var file in Model.SystemFiles)
+                    {
+                        <tr id="row-@file.Id">
+                            <!-- ось тут додав id -->
+                            <td>@file.Id</td>
+
+                            <td class="cell-with-btn" id="cell-@file.Id-Name">
+                                @file.Name
+                                <button type="button"
+                                        class="btn btn-sm btn-warning hidden-btn"
+                                        onclick="editField(@file.Id, 'Name', '@file.Name')">
+                                    Edit
+                                </button>
+                            </td>
+
+                            <td class="cell-with-btn" id="cell-@file.Id-DateOfBirth">
+                                @file.DateOfBirth.ToString("yyyy-MM-dd")
+                                <button type="button"
+                                        class="btn btn-sm btn-warning hidden-btn"
+                                        onclick="editField(@file.Id, 'DateOfBirth', '@file.DateOfBirth.ToString("yyyy-MM-dd")')">
+                                    Edit
+                                </button>
+                            </td>
+
+                            <td class="cell-with-btn" id="cell-@file.Id-IsMarried">
+                                @(file.IsMarried ? "Yes" : "No")
+                                <button type="button"
+                                        class="btn btn-sm btn-warning hidden-btn"
+                                        onclick="editField(@file.Id, 'IsMarried', '@file.IsMarried')">
+                                    Edit
+                                </button>
+                            </td>
+
+                            <td class="cell-with-btn" id="cell-@file.Id-Phone">
+                                @file.Phone
+                                <button type="button"
+                                        class="btn btn-sm btn-warning hidden-btn"
+                                        onclick="editField(@file.Id, 'Phone', '@file.Phone')">
+                                    Edit
+                                </button>
+                            </td>
+
+                            <td class="cell-with-btn" id="cell-@file.Id-Salary">
+                                @file.Salary.ToString("C")
+                                <button type="button"
+                                        class="btn btn-sm btn-warning hidden-btn"
+                                        onclick="editField(@file.Id, 'Salary', '@file.Salary')">
+                                    Edit
+                                </button>
+                            </td>
+
+                            <td class="delete-cell">
+                                <button type="button"
+                                        class="btn btn-sm btn-danger delete-btn hidden-btn"
+                                        onclick="confirmDeleteRow(@file.Id)">
+                                    Delete row
+                                </button>
+                            </td>
+
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+            <form id="deleteForm" method="post" asp-action="DeleteTable" onsubmit="return confirmDelete(event)">
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete all records</button>
+                </div>
+            </form>
+
+           @*  <form id="deleteRow" method="post" asp-action="DeleteRow" onsubmit="return confirmDeleteRow(event)">
+                <div class="text-center mt-3">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete all records</button>
+                </div>
+            </form> *@
+
+        </div>
+    }
+    <script>
+        function confirmDelete(e) {
+            e.preventDefault(); // зупиняємо стандартну відправку форми
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This will delete all records permanently!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("deleteForm").submit();
+                }
+            });
+
+            return false; // щоб форма не відправилась одразу
+        }
+    </script>
+
+
+    <script>
+           function confirmDeleteRow(id) {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This will delete the row permanently!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, delete it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('/Home/DeleteRow/' + id, {
+                        method: 'POST'
+                    }).then(response => {
+                        if (response.ok) {
+                            document.getElementById("row-" + id).remove();
+                            Swal.fire('Deleted!', 'The row has been removed.', 'success');
+                        } else {
+                            Swal.fire('Error', 'Something went wrong while deleting.', 'error');
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+
+<script>
+
+        function editField(id, fieldName, currentValue) 
+        {
+            let cell = document.getElementById(`cell-${id}-${fieldName}`);
+            cell.innerHTML = 
+            `<input type="text" id="input-${id}-${fieldName}" value="${currentValue}" class="form-control d-inline w-auto" />
+                <button onclick="saveField(${id}, '${fieldName}')" class="btn btn-success btn-sm">Save</button>`;
+        }
+
+        function saveField(id, fieldName) {
+            let newValue = document.getElementById(`input-${id}-${fieldName}`).value;
+
+            fetch('/Home/UpdateRecord', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id, fieldName: fieldName, newValue: newValue })
+            })
+            .then(res => {
+                if (!res.ok) {
+                    return res.text().then(err => { throw new Error(err); });
+                }
+                return res.json();
+            })
+            .then(data => {
+                let cell = document.getElementById(`cell-${id}-${fieldName}`);
+                cell.innerHTML = `${data.updatedValue}
+                    <button type="button" class="btn btn-sm btn-warning hidden-btn"
+                            onclick="editField(${id}, '${fieldName}', '${data.updatedValue}')">Edit</button>`;
+            })
+            .catch(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation error',
+                    text: err.message || 'Something went wrong!'
+                });
+            });
+        }
+
+
+        function deleteRow(id) {
+            if (confirm("Ви впевнені, що хочете видалити цей рядок?")) {
+                fetch('/Home/DeleteRow/' + id, {
+                    method: 'POST'
+                }).then(response => {
+                    if (response.ok) {
+                        // Видаляємо рядок з DOM після успішного видалення в БД
+                        document.getElementById("row-" + id).remove();
+                    } else {
+                        alert("Сталася помилка при видаленні.");
+                    }
+                });
+            }
+        }
+    </script>
+</div>

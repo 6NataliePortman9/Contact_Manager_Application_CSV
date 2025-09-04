@@ -1,0 +1,50 @@
+﻿body {
+    background: linear-gradient(to right, #e0f7fa, #80deea);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.btn-custom {
+    background-color: #007bff;
+    color: white;
+    border-radius: 50px;
+    padding: 12px 25px;
+    font-weight: bold;
+    transition: 0.3s ease;
+}
+
+    .btn-custom:hover {
+        background-color: #0056b3;
+        transform: scale(1.05);
+    }
+
+form {
+    background-color: white;
+    border-radius: 15px;
+    padding: 25px;
+}
+
+table {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+    table th, table td {
+        padding: 12px;
+        /* Розмір тексту даних */
+        font-size: 0.9rem;
+    }
+
+    table tbody tr:hover {
+        background-color: #d0ebff;
+        transition: 0.2s ease;
+    }
+
+h1.display-3 {
+    color: #007bff;
+}
+
+@media (max-width: 768px) {
+    h1.display-3 {
+        font-size: 2.2rem;
+    }
+}
