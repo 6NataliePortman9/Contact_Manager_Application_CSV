@@ -25,6 +25,7 @@ namespace CMA_CSV.Controllers
         public IActionResult Index(FileUploadViewModel vm)
         {
             vm.SystemFiles = new List<FileCreation>();
+            
             return View(vm);
         }
         [HttpPost]
@@ -37,7 +38,6 @@ namespace CMA_CSV.Controllers
 
                 if (tableEmpty)
                 {
-                    // Якщо порожня, підчищаємо (щоб точно не дублювати)
                     _context.Database.ExecuteSqlRaw("TRUNCATE TABLE FileCreation");
                 }
 
@@ -46,28 +46,37 @@ namespace CMA_CSV.Controllers
                     int lineNumber = 0;
                     while (!reader.EndOfStream)
                     {
-                        var line = reader.ReadLine();
-                        if (lineNumber == 0)
+                        try
                         {
-                            lineNumber++;
-                            continue;
+                            var line = reader.ReadLine();
+                            if (lineNumber == 0)
+                            {
+                                lineNumber++;
+                                continue;
+                            }
+                            var values = line.Split(',');
+
+                            if (!Regex.IsMatch(values[0], @"^[A-Za-z\s]+$"))
+                                throw new ArgumentException("Name must contain only Latin letters.");
+                           
+                            var record = new FileCreation
+                            {
+                                Name = values[0],
+                                DateOfBirth = DateTime.Parse(values[1]),
+                                IsMarried = values[2] == "1" || values[2].ToLower() == "true",
+                                Phone = values[3],
+                                Salary = decimal.Parse(values[4])
+                            };
+                            _context.Add(record);
                         }
-                        var values = line.Split(',');
-                        var record = new FileCreation
-                        {
-                            Name = values[0],
-                            DateOfBirth = DateTime.Parse(values[1]),
-                            IsMarried = values[2] == "1" || values[2].ToLower() == "true",
-                            Phone = values[3],
-                            Salary = decimal.Parse(values[4])
-                        };
-                        _context.Add(record);
+                        catch { 
+                            Console.WriteLine($"Please check line {lineNumber} it has error.");
+                        }
+
                     }
                     _context.SaveChanges();
                 }
             }
-
-            // Підвантажуємо таблицю для відображення
             vm.SystemFiles = _context.FileCreation.ToList();
             return View("Index", vm);
         }
@@ -91,9 +100,9 @@ namespace CMA_CSV.Controllers
             {
                 _context.FileCreation.Remove(record);
                 _context.SaveChanges();
-                return Ok(); // повертаємо статус 200
+                return Ok();
             }
-            return NotFound(); // якщо рядка немає
+            return NotFound();
         }
 
 
@@ -166,7 +175,6 @@ namespace CMA_CSV.Controllers
                 }
                 catch (ArgumentException ex)
                 {
-                    // Повертаємо помилку на клієнт
                     return BadRequest(ex.Message);
                 }
             }

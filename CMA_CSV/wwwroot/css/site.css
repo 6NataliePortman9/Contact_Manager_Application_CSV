@@ -28,12 +28,10 @@ td:hover .hidden-btn {
     display: inline-block !important;
 }
 
-/* Прихована кнопка за замовчуванням */
 .hidden-btn {
     display: none;
 }
 
-/* Кнопка Delete row з'являється при наведенні на весь рядок */
 .row-with-btn:hover .delete-btn {
     display: inline-block;
 }

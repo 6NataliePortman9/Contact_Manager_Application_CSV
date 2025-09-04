@@ -9,19 +9,14 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 
-
-<!-- Підключення кастомного CSS -->
 <link rel="stylesheet" href="~/css/custom.css" />
 
 <div class="container py-5" style="min-height: 100vh;">
-
-    <!-- Заголовок -->
     <div class="text-center mb-5">
         <h1 class="display-3 fw-bold">Welcome</h1>
         <p class="lead text-muted">Upload your CSV files easily and view records below</p>
     </div>
 
-    <!-- Форма завантаження -->
     <div class="row justify-content-center mb-5">
         <div class="col-md-6">
             <form method="post" asp-action="UploadFile" enctype="multipart/form-data" class="p-4 shadow rounded bg-white">
@@ -39,7 +34,6 @@
         </div>
     </div>
 
-    <!-- Таблиця файлів -->
     @if (Model.SystemFiles.Count == 0)
     {
         <div class="alert alert-info text-center">
@@ -65,7 +59,6 @@
                     @foreach (var file in Model.SystemFiles)
                     {
                         <tr id="row-@file.Id">
-                            <!-- ось тут додав id -->
                             <td>@file.Id</td>
 
                             <td class="cell-with-btn" id="cell-@file.Id-Name">
@@ -132,17 +125,11 @@
                 </div>
             </form>
 
-           @*  <form id="deleteRow" method="post" asp-action="DeleteRow" onsubmit="return confirmDeleteRow(event)">
-                <div class="text-center mt-3">
-                    <button type="submit" class="btn btn-danger btn-sm">Delete all records</button>
-                </div>
-            </form> *@
-
         </div>
     }
     <script>
         function confirmDelete(e) {
-            e.preventDefault(); // зупиняємо стандартну відправку форми
+            e.preventDefault();
 
             Swal.fire({
                 title: 'Are you sure?',
@@ -158,7 +145,7 @@
                 }
             });
 
-            return false; // щоб форма не відправилась одразу
+            return false;
         }
     </script>
 
@@ -236,7 +223,6 @@
                     method: 'POST'
                 }).then(response => {
                     if (response.ok) {
-                        // Видаляємо рядок з DOM після успішного видалення в БД
                         document.getElementById("row-" + id).remove();
                     } else {
                         alert("Сталася помилка при видаленні.");
